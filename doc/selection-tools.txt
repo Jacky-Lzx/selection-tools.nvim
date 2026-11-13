@@ -810,6 +810,13 @@ match_priority(item, original_index) optionally returns a finite number. Lower
 priorities appear first; ties preserve matcher relevance order. Original item
 indices and match highlights remain aligned, for native and async matchers.
 
+The files source sorts by matcher relevance first. On equal scores, text files
+precede common non-text extensions (PDF, SVG, images, archives, media, fonts,
+binaries and office documents), then paths sort alphabetically. Empty queries
+use the same text-first path order. Extension matching is case-insensitive;
+unknown and extensionless files count as text. No file contents are read for
+this classification.
+
 NESTED PICKERS                                        *selection-tools-nested*
 
 Pass nested=true to open()/select() from a focused picker window. This creates

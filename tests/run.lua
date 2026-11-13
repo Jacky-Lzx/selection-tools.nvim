@@ -416,6 +416,52 @@ test("files respect cwd, ignore rules and exact unusual paths with fd and rg", f
   end
 end)
 
+test("files use text type only to break equal fuzzy scores, including SVG", function()
+  local directory = vim.fn.tempname()
+  vim.fn.mkdir(directory, "p")
+  for _, name in ipairs({ "paper.pdf", "paper.tex", "paper.SVG", "paper.bib", "xpaper.tex" }) do
+    vim.fn.writefile({ "fixture" }, directory .. "/" .. name)
+  end
+  for _, backend in ipairs({ "native", "skim" }) do
+    if backend == "native" or vim.fn.executable("sk") == 1 then
+      local p = tools.files({
+        cwd = directory,
+        preview = { enabled = false },
+        matcher = { backend = backend, skim = { debounce_ms = 0 } },
+      })
+      assert(vim.wait(5000, function()
+        return not p.loading
+      end, 5))
+      assert(not p.error, p.error)
+      for _, query in ipairs({ "", "paper" }) do
+        p:set_query(query)
+        assert(vim.wait(5000, function()
+          return not p.matching
+        end, 5))
+        eq(#p.matches, 5)
+        local ranks = {}
+        for index, entry in ipairs(p.matches) do
+          ranks[entry.item.text] = index
+        end
+        for _, other in ipairs({ "paper.pdf", "paper.SVG" }) do
+          assert(ranks["paper.tex"] < ranks[other], backend .. ": text lost equal-score tie")
+          assert(ranks["paper.bib"] < ranks[other], backend .. ": text lost equal-score tie")
+          if query ~= "" then
+            assert(ranks[other] < ranks["xpaper.tex"], backend .. ": file type overrode relevance")
+          end
+        end
+      end
+      p:set_query("paper.pdf")
+      assert(vim.wait(5000, function()
+        return not p.matching
+      end, 5))
+      eq(p:current().text, "paper.pdf")
+      p:close()
+    end
+  end
+  vim.fn.delete(directory, "rf")
+end)
+
 test("missing file backend reports an actionable error", function()
   local executable = vim.fn.executable
   vim.fn.executable = function()

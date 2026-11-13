@@ -1,5 +1,24 @@
 local util = require("selection_tools.sources.util")
 
+-- Classify by extension without opening every search result. Unknown extensions
+-- and extensionless files stay with text, including custom source formats.
+local non_text = {}
+for extension in
+  ([[pdf svg png jpg jpeg gif webp avif heic ico bmp tiff tif
+  zip gz bz2 xz zst tar tgz 7z rar
+  mp3 mp4 m4a m4v mov mkv wav flac ogg webm avi
+  ttf otf woff woff2 eot
+  exe dll so dylib a o obj class pyc bin wasm
+  doc docx xls xlsx ppt pptx odt ods odp sqlite sqlite3 db]]):gmatch("%S+")
+do
+  non_text[extension] = true
+end
+
+local function file_priority(path)
+  local extension = path:match("%.([^./]+)$")
+  return extension and non_text[extension:lower()] and 1 or 0
+end
+
 return function(opts)
   local target = util.file_window()
   local cwd = vim.fn.fnamemodify(opts.cwd or vim.fn.getcwd(), ":p")
@@ -51,7 +70,12 @@ return function(opts)
           return
         end
         local paths = vim.split(result.stdout or "", "\0", { plain = true, trimempty = true })
-        table.sort(paths)
+        -- Both matchers retain input order on equal scores (skim uses index
+        -- as its tiebreak). Set that order here, without overriding relevance.
+        table.sort(paths, function(a, b)
+          local first, second = file_priority(a), file_priority(b)
+          return first < second or first == second and a < b
+        end)
         local items = {}
         for _, path in ipairs(paths) do
           path = path:gsub("^%./", "")
