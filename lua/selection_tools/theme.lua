@@ -17,7 +17,36 @@ function M.define(name, value, fallback)
   api.nvim_set_hl(0, name, { link = target, default = not empty(name) })
 end
 
+function M.todo_highlights(c)
+  local colors = c and c.palette
+    or {
+      blue = "#89b4fa",
+      red = "#f38ba8",
+      yellow = "#f9e2af",
+      peach = "#fab387",
+      mauve = "#cba6f7",
+      green = "#a6e3a1",
+      teal = "#94e2d5",
+    }
+  for kind, color in pairs({
+    Todo = "blue",
+    Fix = "red",
+    Hack = "peach",
+    Warn = "yellow",
+    Perf = "mauve",
+    Note = "teal",
+    Test = "green",
+  }) do
+    M.define("SelectionToolsTodo" .. kind, {
+      fg = c and c.ui.float_bg or "#1e1e2e",
+      bg = colors[color],
+      bold = true,
+    }, not c)
+  end
+end
+
 local function apply(c)
+  M.todo_highlights(c)
   local groups = {
     SelectionToolsBorder = { fg = c.ui.border, bg = c.ui.float_bg },
     SelectionToolsSelected = { fg = c.ui.selection_fg, bg = c.ui.selection_bg },

@@ -293,9 +293,37 @@ test("TODO source includes NOTE by default and supports exact keyword filters", 
     { "-- TODO: first", "-- NOTE: information", "-- FIXME: repair", "TODO without colon" },
     fixture .. "/todo/sample.lua"
   )
-  local p = tools.todo_comments({ cwd = fixture .. "/todo", debounce_ms = 0 })
+  local p = tools.todo_comments({
+    cwd = fixture .. "/todo",
+    debounce_ms = 0,
+    layout = { width = 0.95, height = 0.95 },
+    preview = { enabled = false },
+  })
   ready(p)
   eq(#p.entries, 3)
+  assert(p.components, "TODO rows must use typed components")
+  local groups = {}
+  for _, mark in ipairs(vim.api.nvim_buf_get_extmarks(p.list_buf, -1, 0, -1, { details = true })) do
+    local line = vim.api.nvim_buf_get_lines(p.list_buf, mark[2], mark[2] + 1, false)[1]
+    groups[mark[4].hl_group] = line:sub(mark[3] + 1, mark[4].end_col)
+  end
+  assert(groups.SelectionToolsPath and groups.SelectionToolsPath:find("sample.lua", 1, true))
+  assert(groups.SelectionToolsPosition)
+  for _, kind in ipairs({ "Todo", "Note", "Fix" }) do
+    local label = assert(groups["SelectionToolsTodo" .. kind], "missing type badge " .. kind)
+    assert(label:match("^ %u+%s+$"), "type badge must include its padding")
+  end
+  local todo_bg = vim.api.nvim_get_hl(0, { name = "SelectionToolsTodoTodo", link = false }).bg
+  local note_bg = vim.api.nvim_get_hl(0, { name = "SelectionToolsTodoNote", link = false }).bg
+  assert(todo_bg and note_bg and todo_bg ~= note_bg, "types need distinct background colors")
+  for _, line in ipairs(vim.api.nvim_buf_get_lines(p.list_buf, 0, -1, false)) do
+    if line:find("sample.lua", 1, true) then
+      assert(line:find("sample.lua", 1, true) > assert(line:find("--", 1, true)), "file must follow comment")
+    end
+  end
+  p:set_query("information")
+  eq(#p.matches, 1)
+  eq(p:current().keyword, "NOTE")
   p:close()
   p = tools.todo_comments({ cwd = fixture .. "/todo", keywords = { "TODO", "FIXME" }, debounce_ms = 0 })
   ready(p)
@@ -304,6 +332,17 @@ test("TODO source includes NOTE by default and supports exact keyword filters", 
   eq(p:current().keyword, "FIXME")
   p:confirm()
   eq(vim.api.nvim_win_get_cursor(0)[1], 3)
+  p = tools.todo_comments({
+    cwd = fixture .. "/todo",
+    debounce_ms = 0,
+    format_item = function()
+      return "custom todo"
+    end,
+  })
+  ready(p)
+  assert(not p.components)
+  eq(p.entries[1].text, "custom todo")
+  p:close()
 end)
 
 test("register search previews multiline values and preserves register type when copying", function()
