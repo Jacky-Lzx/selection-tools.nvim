@@ -51,7 +51,7 @@ By default, the plugin leaves the existing `vim.ui.select`, Snacks, and global k
 
 With no arguments, the command searches files. Source names support completion.
 
-Type to fuzzy search with smart case: lowercase queries ignore case, while queries containing uppercase characters are case sensitive. Move with `<C-n>` / `<Down>` and `<C-p>` / `<Up>`, confirm with `<CR>`, and cancel with `<Esc>` / `<C-c>`. The results list also supports Normal mode `j` / `k`; press `/` to return to the search input. When there are no matches, Enter leaves the window open without selecting another item.
+Search ignores case by default. Press `<A-c>` to toggle case sensitivity. Move with `<C-n>` / `<Down>` and `<C-p>` / `<Up>`, confirm with `<CR>`, and cancel with `<Esc>` / `<C-c>`. The results list also supports Normal mode `j` / `k`; press `/` to return to the search input. When there are no matches, Enter leaves the window open without selecting another item.
 
 With Neovim mouse support enabled (`set mouse=a`), click a result to select it or drag across rows to browse. Double-click confirms through the usual confirmation validation; it follows Neovim's `mousetime` setting (a value of `0` disables double-clicks). Ctrl-click toggles a mark when multiple selection is enabled. The wheel over the list or search input moves three results in screen order without wrapping; over the preview or its scrollbar it scrolls three lines. These interactions preserve the search focus and mode. Click the input to position its cursor and resume editing from Normal-mode list navigation. Empty rows and borders do not confirm or close the picker. Clicking an editor outside the picker cancels and leaves that editor in Normal mode. Mouse mappings are local to picker buffers; the plugin does not change global mouse settings.
 
@@ -132,7 +132,7 @@ require("selection_tools").grep({
 
 ## Search scope and modes
 
-In file and grep pickers, `<A-h>` toggles hidden files, `<A-i>` toggles ignored files, `<A-f>` sets the search directory, and `<A-g>` sets file globs (comma separated, with `!` for exclusions, such as `*.rs,!vendor/**`). Grep also supports `<A-r>` to toggle regex/literal mode and `<A-c>` to cycle through smart/sensitive/ignore case policies. The top border shows the picker name, the preview/list divider shows the search directory, and the input/list divider shows the current filters (including `hidden:on/off` and `ignore:on/off`). Grep also shows its matching and case modes. Labels update when options change and follow `layout.title_pos`. Without a preview pane, the directory and filters share the input divider. Other pickers with `cwd` use the same directory divider; explicit preview titles retain their own divider. Changes preserve the query, cancel old work, and restart the search; `resume()` retains these options. File glob filtering requires ripgrep.
+In file and grep pickers, `<A-h>` toggles hidden files, `<A-i>` toggles ignored files, `<A-f>` sets the search directory, and `<A-g>` sets file globs (comma separated, with `!` for exclusions, such as `*.rs,!vendor/**`). Grep also supports `<A-r>` to toggle regex/literal mode and `<A-c>` to toggle case sensitivity (ignore/sensitive). The top border shows the picker name, the preview/list divider shows the search directory, and the input/list divider shows the current filters (including `hidden:on/off` and `ignore:on/off`). Grep also shows its matching and case modes. Labels update when options change and follow `layout.title_pos`. Without a preview pane, the directory and filters share the input divider. Other pickers with `cwd` use the same directory divider; explicit preview titles retain their own divider. Changes preserve the query, cancel old work, and restart the search; `resume()` retains these options. File glob filtering requires ripgrep.
 
 You can also call `picker:set_search_options({ cwd = "/project/src", globs = { "*.rs" }, case = "sensitive", regex = true })` or pass these options to `files()` / `grep()`.
 
@@ -553,7 +553,7 @@ Tests cover object/index preservation, cancellation and lifecycle, stale asynchr
 
 ## Built-in sources
 
-- `grep({ cwd, query, regex = false, hidden, ignored, limit = 10000 })`: live full-text search, using literal strings and ripgrep smart case by default; `regex = true` enables regular expressions. Results carry line/column positions and jump there on confirmation. The list highlights every actual match on each line for both literal and regex searches. Empty queries do not scan directories.
+- `grep({ cwd, query, regex = false, hidden, ignored, limit = 10000 })`: live full-text search, using literal strings and case-insensitive ripgrep matching by default; `regex = true` enables regular expressions. Results carry line/column positions and jump there on confirmation. The list highlights every actual match on each line for both literal and regex searches. Empty queries do not scan directories.
 
 - `projects({ projects, dev, recent = true, max_depth = 2, open_files = true })`: combines the current project, project roots from recent files, explicit directories, and development-directory scans. Confirmation changes the working directory and opens file search; `open_files = false` only changes directories.
 

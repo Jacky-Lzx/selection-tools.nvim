@@ -65,9 +65,6 @@ function Matcher:select(query)
   return "skim"
 end
 
--- Neovim 0.10's native matcher ignores smart case. Validate uppercase-query
--- membership independently and retain exact character positions for rendering.
-local native_smart_case = #vim.fn.matchfuzzypos({ "abc" }, "Ab", { matchseq = 1 })[1] == 0
 local function case_positions(text, query)
   local positions, offset = {}, 1
   for _, character in ipairs(vim.fn.split(query, "\\zs")) do
@@ -82,9 +79,10 @@ local function case_positions(text, query)
 end
 
 function Matcher:_native(query)
-  local result = vim.fn.matchfuzzypos(self.texts, query, { matchseq = 1 })
+  local policy = self.opts.case or "ignore"
+  local sensitive = policy == "sensitive" or policy == "smart" and vim.fn.tolower(query) ~= query
+  local result = vim.fn.matchfuzzypos(self.texts, sensitive and query or vim.fn.tolower(query), { matchseq = 1 })
   local matches, positions, occurrences = {}, {}, {}
-  local sensitive = not native_smart_case and vim.fn.tolower(query) ~= query
   for i, text in ipairs(result[1]) do
     local entry = self.lookup[text]
     if not entry.index then
@@ -182,7 +180,7 @@ function Matcher:run(query, backend, done)
       "--algo",
       opts.algorithm,
       "--case",
-      "smart",
+      self.opts.case or "ignore",
       "--no-typos",
       "--delimiter",
       "\t",

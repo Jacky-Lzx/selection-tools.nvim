@@ -1,8 +1,8 @@
 local M = {}
-local cases = { smart = "sensitive", sensitive = "ignore", ignore = "smart" }
+local cases = { smart = true, sensitive = true, ignore = true }
 
 function M.set(picker, changes)
-  if picker.closed or not picker.opts.search_options then
+  if picker.closed or not picker.opts.search_options and (changes.case == nil or vim.tbl_count(changes) ~= 1) then
     return false
   end
   local values = {}
@@ -34,14 +34,18 @@ function M.set(picker, changes)
     picker.opts.source_opts = picker.opts.source_opts or {}
     picker.opts.source_opts[name] = vim.deepcopy(value)
   end
-  picker:_find()
+  if picker.opts.search_options then
+    picker:_find()
+  else
+    picker:_filter()
+  end
   return true
 end
 
 function M.label(opts)
   local flags = {}
   if opts.source == "grep" then
-    flags = { opts.regex and "regex" or "literal", opts.case or "smart" }
+    flags = { opts.regex and "regex" or "literal", opts.case or "ignore" }
   end
   flags[#flags + 1] = opts.hidden and "hidden:on" or "hidden:off"
   flags[#flags + 1] = opts.ignored and "ignore:off" or "ignore:on"
@@ -52,10 +56,10 @@ function M.label(opts)
 end
 
 function M.action(picker, name)
-  if not picker.opts.search_options or picker.closed then
+  if picker.closed or not picker.opts.search_options and name ~= "case" then
     return
   end
-  if (name == "regex" or name == "case") and picker.opts.source ~= "grep" then
+  if name == "regex" and picker.opts.source ~= "grep" then
     return
   end
   if name == "scope" or name == "globs" then
@@ -88,7 +92,7 @@ function M.action(picker, name)
       end)
     end)
   elseif name == "case" then
-    M.set(picker, { case = cases[picker.opts.case or "smart"] })
+    M.set(picker, { case = picker.opts.case == "ignore" and "sensitive" or "ignore" })
   else
     M.set(picker, { [name] = not picker.opts[name] })
   end

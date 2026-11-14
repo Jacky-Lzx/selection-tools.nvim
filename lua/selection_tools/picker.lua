@@ -350,6 +350,7 @@ function Picker:_filter()
     return
   end
   local query, generation = self.query, self.generation
+  self.matcher.opts.case = self.opts.case
   local backend = self.matcher:select(self.query)
   self.matching, self.match_backend = backend == "skim", backend
   if self.matching then
@@ -456,7 +457,8 @@ end
 function Picker:_match_ranges(entry, index)
   local positions = self.positions[index]
   if not positions and self.match_backend == "skim" then
-    positions = vim.fn.matchfuzzypos({ entry.text }, self.query, { matchseq = 1 })[2][1] or {}
+    local query = self.opts.case == "ignore" and vim.fn.tolower(self.query) or self.query
+    positions = vim.fn.matchfuzzypos({ entry.text }, query, { matchseq = 1 })[2][1] or {}
     self.positions[index] = positions
   end
   self.match_range_cache = self.match_range_cache or {}
@@ -470,10 +472,10 @@ function Picker:_match_ranges(entry, index)
   local first_byte, last_byte
   if query ~= "" and positions and #positions > 0 then
     first_byte, last_byte = entry.text:find(query, 1, true)
-    if not first_byte and vim.fn.tolower(query) == query then
+    if not first_byte and (self.opts.case == "ignore" or self.opts.case ~= "sensitive" and vim.fn.tolower(query) == query) then
       local folded = vim.fn.tolower(entry.text)
       if #folded == #entry.text then
-        first_byte, last_byte = folded:find(query, 1, true)
+        first_byte, last_byte = folded:find(vim.fn.tolower(query), 1, true)
       end
     end
   end

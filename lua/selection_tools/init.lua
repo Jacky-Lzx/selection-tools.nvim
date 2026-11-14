@@ -2,6 +2,7 @@ local M = {}
 
 local defaults = {
   ui_select = false,
+  case = "ignore",
   item_icons = { enabled = true },
   component_defaults = {},
   syntax = { enabled = false, max_size = 1024 * 1024, max_lines = 10000, cache_size = 8 },

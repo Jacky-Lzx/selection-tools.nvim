@@ -947,7 +947,7 @@ end
 local fake_matcher = { backend = "skim", skim = { command = "selection-test-sk", debounce_ms = 0 } }
 
 test("native uppercase queries preserve smart-case membership on every supported version", function()
-  local p = tools.open({ items = { "Abc", "abc", "AXby", "axby" }, matcher = { backend = "native" } })
+  local p = tools.open({ items = { "Abc", "abc", "AXby", "axby" }, case = "smart", matcher = { backend = "native" } })
   p:set_query("Ab")
   local actual = vim.tbl_map(function(entry)
     return entry.text
@@ -1149,7 +1149,7 @@ if vim.fn.executable("sk") == 1 then
       "-x",
       "a\0b",
     }
-    local p = tools.open({ items = items, matcher = { backend = "skim", skim = { debounce_ms = 0 } } })
+    local p = tools.open({ items = items, case = "smart", matcher = { backend = "skim", skim = { debounce_ms = 0 } } })
     local texts = vim.tbl_map(function(entry)
       return entry.text
     end, p.entries)

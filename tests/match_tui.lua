@@ -68,6 +68,17 @@ timer:start(
         stage = "moved"
       elseif stage == "moved" and p.index == 2 then
         check()
+        p:set_query("PNG")
+        assert(#p.matches == 2, "Uppercase terminal query must ignore case")
+        vim.api.nvim_input("<A-c>")
+        stage = "sensitive"
+      elseif stage == "sensitive" and p.opts.case == "sensitive" then
+        assert(#p.matches == 0 and vim.api.nvim_get_mode().mode == "i")
+        vim.api.nvim_input("<A-c>")
+        stage = "insensitive"
+      elseif stage == "insensitive" and p.opts.case == "ignore" then
+        assert(#p.matches == 2 and p.query == "PNG")
+        p:set_query("png")
         if vim.fn.executable("sk") == 1 then
           p.matcher.opts.backend = "skim"
           p:set_query("pn")

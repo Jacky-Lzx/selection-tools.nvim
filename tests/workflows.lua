@@ -98,6 +98,8 @@ test("search options restart the same query, filter globs, change scope and surv
   ready(p)
   eq(#p.matches, 0)
   p:set_query("Needle")
+  ready(p)
+  eq(#p.matches, 3)
   p:set_search_options({ case = "sensitive" })
   ready(p)
   eq(#p.matches, 1)
