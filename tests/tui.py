@@ -38,6 +38,9 @@ def run_case(case):
         )
         os.close(slave)
         actions = {"type_long": b"x" * 200, "type": b"\x15bta", "move": b"\x0e", "confirm": b"\r", "cancel": b"\x1b"}
+        if case == "tui":
+            actions.update(history_draft=b"draft", history_back=b"\x1b[1;5A", history_older=b"\x1b[1;5A",
+                           history_forward=b"\x1b[1;5B" * 2, history_clear=b"\x15")
         if case == "labels_tui":
             actions.update(type=b"beta")
         if case == "skim_tui":

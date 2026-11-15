@@ -4,13 +4,20 @@ vim.o.shadafile = "NONE"
 local tools = require("selection_tools")
 local directory = assert(vim.env.SELECTION_TOOLS_TEST_DIR)
 local p
-local stage = "input"
+local stage = "history_input"
 local finished = false
 local origin = vim.api.nvim_get_current_win()
 
 local function mark(value)
   vim.fn.writefile({ value }, directory .. "/stage")
 end
+
+local seed = tools.select({ "older", "newer" }, { prompt = "Terminal test" }, function() end)
+seed:set_query("older")
+seed:close()
+seed = tools.select({ "older", "newer" }, { prompt = "Terminal test" }, function() end)
+seed:set_query("newer")
+seed:close()
 
 p = tools.select({ "beta", "betamax", "gamma" }, {
   prompt = "Terminal test",
@@ -69,7 +76,24 @@ timer:start(
     local ok, err = xpcall(function()
       ticks = ticks + 1
       assert(ticks < 300, "TUI test timed out at " .. stage)
-      if stage == "input" and vim.api.nvim_get_mode().mode == "i" then
+      if stage == "history_input" and vim.api.nvim_get_mode().mode == "i" then
+        mark("history_draft")
+        stage = "history_draft"
+      elseif stage == "history_draft" and p.query == "draft" then
+        mark("history_back")
+        stage = "history_back"
+      elseif stage == "history_back" and p.query == "newer" then
+        mark("history_older")
+        stage = "history_older"
+      elseif stage == "history_older" and p.query == "older" then
+        mark("history_forward")
+        stage = "history_forward"
+      elseif stage == "history_forward" and p.query == "draft" then
+        assert(vim.api.nvim_get_mode().mode == "i", "history left Insert mode")
+        assert(vim.api.nvim_get_current_win() == p.input_win, "history lost input focus")
+        mark("history_clear")
+        stage = "input"
+      elseif stage == "input" and p.query == "" and vim.api.nvim_get_mode().mode == "i" then
         check_screen(" 1/3 ")
         mark("type_long")
         stage = "long_query"

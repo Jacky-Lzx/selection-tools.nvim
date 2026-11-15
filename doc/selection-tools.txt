@@ -64,6 +64,8 @@ dependencies.
         close = { '<Esc>', '<C-c>' },
         next = { '<C-n>', '<Down>' },
         previous = { '<C-p>', '<Up>' },
+        history_back = { '<C-Up>' },
+        history_forward = { '<C-Down>' },
       },
     })
 <
@@ -117,7 +119,8 @@ actions = { name = function(picker) ... end } defines custom key actions.
 history = { limit = 100, persist = false } stores source-scoped query history.
 With persist=true, the default path is stdpath('state') followed by
 '/selection-tools/history.json'. Set history.path to override it. Writes are
-atomic, and empty queries are not recorded. Forward from the newest entry
+atomic, and empty queries are not recorded. Ctrl-Up/Down browse this history.
+Forward from the newest entry
 restores the query that was being edited before browsing history.
 
 Highlight groups (default links unless noted; may be overridden):
