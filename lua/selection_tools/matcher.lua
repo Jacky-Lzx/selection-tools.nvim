@@ -79,7 +79,7 @@ local function case_positions(text, query)
 end
 
 function Matcher:_native(query)
-  local policy = self.opts.case or "ignore"
+  local policy = self.opts.case or "smart"
   local sensitive = policy == "sensitive" or policy == "smart" and vim.fn.tolower(query) ~= query
   local result = vim.fn.matchfuzzypos(self.texts, sensitive and query or vim.fn.tolower(query), { matchseq = 1 })
   local matches, positions, occurrences = {}, {}, {}
@@ -180,7 +180,7 @@ function Matcher:run(query, backend, done)
       "--algo",
       opts.algorithm,
       "--case",
-      self.opts.case or "ignore",
+      self.opts.case or "smart",
       "--no-typos",
       "--delimiter",
       "\t",

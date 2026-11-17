@@ -234,7 +234,7 @@ function M.rg(opts, ctx, pattern, transform)
     local cmd = {
       opts.command or "rg",
       "--json",
-      ({ smart = "--smart-case", sensitive = "--case-sensitive", ignore = "--ignore-case" })[opts.case or "ignore"],
+      ({ smart = "--smart-case", sensitive = "--case-sensitive", ignore = "--ignore-case" })[opts.case or "smart"],
       "--color",
       "never",
       "--glob",

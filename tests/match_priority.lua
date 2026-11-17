@@ -62,7 +62,7 @@ print("PASS stable match priority groups, native/async/streamed relevance, highl
 
 -- Case toggles apply to ordinary pickers and preserve query/highlight identity.
 picker = tools.open({ items = { "abc", "Abc", "ABC" }, query = "Ab" })
-assert(#picker.matches == 3, "Uppercase query should ignore case by default")
+assert(#picker.matches == 1 and picker.matches[1].item == "Abc", "Uppercase query should be sensitive by default")
 local change_case = require("selection_tools.search_options")
 change_case.action(picker, "case")
 assert(picker.opts.case == "sensitive" and #picker.matches == 1)
@@ -72,4 +72,8 @@ assert(#picker.matches == 1 and picker.matches[1].item == "abc", "Sensitive lowe
 change_case.action(picker, "case")
 assert(picker.opts.case == "ignore" and #picker.matches == 3)
 assert(vim.deep_equal(picker.positions[1], { 0, 1 }))
+change_case.action(picker, "case")
+assert(picker.opts.case == "smart" and #picker.matches == 3)
+picker:set_query("Ab")
+assert(#picker.matches == 1 and picker.matches[1].item == "Abc")
 picker:close()

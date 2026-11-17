@@ -69,7 +69,7 @@ timer:start(
       elseif stage == "moved" and p.index == 2 then
         check()
         p:set_query("PNG")
-        assert(#p.matches == 2, "Uppercase terminal query must ignore case")
+        assert(#p.matches == 0, "Uppercase terminal query must use smart case")
         vim.api.nvim_input("<A-c>")
         stage = "sensitive"
       elseif stage == "sensitive" and p.opts.case == "sensitive" then

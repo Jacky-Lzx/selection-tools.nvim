@@ -164,7 +164,7 @@ Built-in sources:
   buffers  Listed buffers, current first then most recently used. Pass
            current=false to exclude the current buffer.
 
-Search ignores case by default; ALT-C toggles case sensitivity. Enter confirms. Enter
+Search uses smart case by default (lowercase ignores case; uppercase is case-sensitive); ALT-C cycles case modes (smart/sensitive/ignore). Enter confirms. Enter
 with no matches does nothing. Escape/Ctrl-C cancels. Opening another picker
 cancels the old one. Leaving the picker windows cancels it. External window
 closure and input buffer destruction also clean up the picker.
@@ -219,7 +219,7 @@ chunks. While waiting for the first replacement batch, the current list and
 preview remain visible; confirmation, split opening and result exports are
 paused. The first search leaves the list blank until results arrive. "No
 results" is shown only when the search completes without results, with no
-loading label. It defaults to literal case-insensitive search; regex=true enables
+loading label. It defaults to literal smart-case search; regex=true enables
 regex patterns. Options include cwd, hidden, ignored, limit (10000) and
 debounce_ms (30). Grep defaults to result_layout="grep": code is left-aligned;
 filenames and line:column positions each have their own right-aligned column,
@@ -239,7 +239,7 @@ source code, preview ranges or exported values; display_indent preserves its
 leading whitespace. The formatted label must end with that content. Search
 controls (files/grep): ALT-H hidden, ALT-I ignored, ALT-F directory, ALT-G
 comma-separated file globs (! excludes). Grep also supports ALT-R regex and
-ALT-C case (ignore/sensitive), available in all pickers. The top border shows the picker name. The
+ALT-C case (smart/sensitive/ignore), available in all pickers. The top border shows the picker name. The
 preview/list divider shows cwd; the input/list divider shows filters,
 including hidden:on/off and ignore:on/off plus grep's matching/case modes.
 Labels follow layout.title_pos. Without preview, cwd and filters share the
@@ -658,7 +658,7 @@ Highlight attributes and command/mapping/autocmd details are computed only for
 the previewed item. Script lookups share an index within one picker; a new
 picker gets a fresh index.
 
-  grep             Live rg search. Empty input skips scanning. Literal case-insensitive
+  grep             Live rg search. Empty input skips scanning. Literal smart-case
                    search by default; regex=true uses regular expressions.
                    cwd, hidden, ignored, limit=10000, debounce_ms=30.
   projects         Current, recent and explicit project roots; dev directories

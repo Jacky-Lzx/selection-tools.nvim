@@ -45,7 +45,7 @@ end
 function M.label(opts)
   local flags = {}
   if opts.source == "grep" then
-    flags = { opts.regex and "regex" or "literal", opts.case or "ignore" }
+    flags = { opts.regex and "regex" or "literal", opts.case or "smart" }
   end
   flags[#flags + 1] = opts.hidden and "hidden:on" or "hidden:off"
   flags[#flags + 1] = opts.ignored and "ignore:off" or "ignore:on"
@@ -92,7 +92,10 @@ function M.action(picker, name)
       end)
     end)
   elseif name == "case" then
-    M.set(picker, { case = picker.opts.case == "ignore" and "sensitive" or "ignore" })
+    M.set(
+      picker,
+      { case = ({ smart = "sensitive", sensitive = "ignore", ignore = "smart" })[picker.opts.case or "smart"] }
+    )
   else
     M.set(picker, { [name] = not picker.opts[name] })
   end
