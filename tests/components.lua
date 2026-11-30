@@ -70,6 +70,31 @@ test("built-in components preserve source identity and separate searchable data 
   eq(item, snapshot)
 end)
 
+test("command menus align names with labels and preserve the selected item", function()
+  local select = require("selection_tools.command_menu")
+  local items = {
+    { id = "info", label = "Inspect LSP", run = function() end },
+    { id = "history", name = "分支 log", label = "Commit history", run = function() end },
+  }
+  local chosen, index
+  local p = select(items, { prompt = "Commands" }, function(item, at)
+    chosen, index = item, at
+  end)
+  ready(p)
+  eq(spans(p, "Identifier"), { "info", "分支 log" })
+  eq(spans(p, "Comment"), { "Inspect LSP", "Commit history" })
+  local first, second = unpack(lines(p))
+  local first_label = assert(first:find("Inspect LSP", 1, true))
+  local second_label = assert(second:find("Commit history", 1, true))
+  eq(vim.fn.strdisplaywidth(first:sub(1, first_label - 1)), vim.fn.strdisplaywidth(second:sub(1, second_label - 1)))
+  assert(not p.opts.resume and not p.opts.multi)
+  p:set_query("history")
+  ready(p)
+  eq(p:current(), items[2])
+  p:confirm()
+  assert(chosen == items[2] and index == 2)
+end)
+
 test("global defaults and per-component overrides are isolated and keep theme ownership", function()
   tools.setup({ component_defaults = { path = { hl = "Comment", max_width = 15 } } })
   local spec = C.path({ path_format = false, hl = "Special" })

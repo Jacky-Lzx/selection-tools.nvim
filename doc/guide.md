@@ -351,6 +351,16 @@ Marking the first item reveals a selection column on the left: `○ │ item` is
 
 Unmarked circles and separators use the theme's `Comment` gray; marked circles use the `Special` accent. Override them with `SelectionToolsUnmarked`, `SelectionToolsMarkSeparator`, and `SelectionToolsMarked`, respectively. When the selection column is hidden, one cell of padding remains to the left of icons.
 
+### Command menus
+
+`require("selection_tools.command_menu")` returns a selector for command
+menus. It accepts `items, opts, on_choice` just like `vim.ui.select()`.
+Each item supplies an `id`, a `label`, and optionally a display `name`.
+The picker shows the name (or the ID) alongside the label, searches both
+columns, and returns the original selected item.
+
+For a `base_tools.user_command` menu, pass this function as `menu.select`.
+
 ### Composing result rows
 
 Use `components` in `open()`, `select()`, or a registered source to share formatting,
