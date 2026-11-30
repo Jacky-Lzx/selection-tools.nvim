@@ -30,6 +30,8 @@ Or put this repository and its required dependencies on `runtimepath`, then call
 require("selection_tools").setup({})
 ```
 
+The installed plugin version is available through `require("selection_tools.version")`.
+
 ## Usage
 
 ```vim
