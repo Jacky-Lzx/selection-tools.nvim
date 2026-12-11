@@ -472,7 +472,10 @@ function Picker:_match_ranges(entry, index)
   local first_byte, last_byte
   if query ~= "" and positions and #positions > 0 then
     first_byte, last_byte = entry.text:find(query, 1, true)
-    if not first_byte and (self.opts.case == "ignore" or self.opts.case ~= "sensitive" and vim.fn.tolower(query) == query) then
+    if
+      not first_byte
+      and (self.opts.case == "ignore" or self.opts.case ~= "sensitive" and vim.fn.tolower(query) == query)
+    then
       local folded = vim.fn.tolower(entry.text)
       if #folded == #entry.text then
         first_byte, last_byte = folded:find(vim.fn.tolower(query), 1, true)
