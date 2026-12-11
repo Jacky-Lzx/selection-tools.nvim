@@ -7,7 +7,8 @@ The examples here illustrate particular workflows.
 
 ## Requirements
 
-- Neovim 0.10+
+- Neovim 0.12+
+- [base-tools.nvim](https://github.com/Jacky-Lzx/base-tools.nvim) 0.1.17 or newer
 - File search requires `fd` or `rg` (`fd` is preferred); ordinary list selection needs no external programs
 - Optional `nvim-web-devicons` for filetype icons; a Nerd Font for file and directory glyphs
 - Optional `sk` (skim) for large lists, tested with 5.8.0; automatically falls back to native matching if unavailable or incompatible
@@ -22,6 +23,7 @@ With lazy.nvim:
   name = "selection-tools.nvim",
   main = "selection_tools",
   cmd = "SelectionTools",
+  dependencies = { "Jacky-Lzx/base-tools.nvim" },
   opts = {
     ui_select = false, -- Set to true to handle vim.ui.select
     layout = { width = 0.6, height = 0.5, border = "rounded" },
@@ -33,7 +35,7 @@ With lazy.nvim:
 }
 ```
 
-You can also add this repository to `runtimepath` and call the API directly; `setup()` is optional. To handle `vim.ui.select`, load the plugin before any calls to it, for example by adding `lazy = false` to the configuration above.
+You can also add this repository and its required dependencies to `runtimepath` and call the API directly; `setup()` is optional. To handle `vim.ui.select`, load the plugin before any calls to it, for example by adding `lazy = false` to the configuration above.
 
 ```lua
 require("selection_tools").setup({ ui_select = true })

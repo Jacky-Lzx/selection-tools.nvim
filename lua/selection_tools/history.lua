@@ -1,3 +1,4 @@
+local file = require("base_tools.file")
 local M = {}
 local sessions = {}
 
@@ -43,14 +44,12 @@ function M.add(key, query, opts)
   local store = opts.persist and path(opts) or "session"
   sessions[store][key] = values
   if opts.persist then
-    local temporary = store .. "." .. vim.uv.os_getpid() .. ".tmp"
     local ok, err = pcall(function()
       vim.fn.mkdir(vim.fs.dirname(store), "p")
-      assert(vim.fn.writefile({ vim.json.encode(sessions[store]) }, temporary) == 0)
-      assert(vim.uv.fs_rename(temporary, store))
+      local written, write_error = file.write_atomic(store, vim.json.encode(sessions[store]) .. "\n")
+      assert(written, write_error)
     end)
     if not ok then
-      vim.uv.fs_unlink(temporary)
       vim.notify("selection-tools: could not save history: " .. tostring(err), vim.log.levels.WARN)
     end
   end

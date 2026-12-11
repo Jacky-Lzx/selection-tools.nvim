@@ -1,3 +1,6 @@
+local version, dependency_error = require("selection_tools.requirements").check()
+assert(version, "selection-tools.nvim: " .. (dependency_error or ""))
+
 local M = {}
 
 local defaults = {

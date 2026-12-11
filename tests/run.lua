@@ -855,6 +855,19 @@ test("history is source-scoped, restores the draft, and persists when requested"
   p:close()
   local saved = vim.json.decode(table.concat(vim.fn.readfile(opts.history.path), "\n"))
   eq(saved.history_fixture, { "beta", "draft" })
+
+  -- A failed replacement warns and keeps the last complete history file.
+  local before, atomic = #notifications, require("base_tools.file").write_atomic
+  require("base_tools.file").write_atomic = function()
+    return nil, "disk full", "ENOSPC"
+  end
+  require("selection_tools.history").add("history_fixture", "gamma", opts.history)
+  require("base_tools.file").write_atomic = atomic
+  eq(before + 1, #notifications)
+  assert(notifications[#notifications]:find("could not save history", 1, true))
+  assert(notifications[#notifications]:find("disk full", 1, true))
+  eq(saved, vim.json.decode(table.concat(vim.fn.readfile(opts.history.path), "\n")))
+
   opts.source = "other_history"
   p = tools.open(opts)
   vim.fn.maparg("<C-Up>", "i", false, true).callback()

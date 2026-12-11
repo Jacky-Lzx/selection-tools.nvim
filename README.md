@@ -10,7 +10,7 @@ Reusable searchable pickers and built-in file, buffer and text sources.
 
 ## Requirements
 
-Neovim **0.10+**. File search needs `fd` or `rg`; grep needs `rg`. Ordinary list selection has no external dependency. Icons and skim matching are optional.
+Neovim **0.12+** and `Jacky-Lzx/base-tools.nvim` 0.1.x (at least 0.1.17) are required. File search needs `fd` or `rg`; grep needs `rg`. Icons and skim matching are optional.
 
 ## Installation
 
@@ -20,9 +20,12 @@ With lazy.nvim:
 {
   "Jacky-Lzx/selection-tools.nvim",
   main = "selection_tools",
+  dependencies = { "Jacky-Lzx/base-tools.nvim" },
   opts = {},
 }
 ```
+
+`plugin-tools.json` also declares base-tools.nvim for manager-driven installs.
 
 Or put this repository and its required dependencies on `runtimepath`, then call:
 

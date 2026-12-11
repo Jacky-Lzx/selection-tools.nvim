@@ -13,9 +13,8 @@ CONTENTS                                                     *selection-tools*
 ==============================================================================
 QUICK START                                       *selection-tools-quickstart*
 
-Requires Neovim 0.10+. File search needs fd or rg; grep needs rg. Ordinary
-list selection has no external dependency. Icons and skim matching are
-optional.
+Requires Neovim 0.12+ and base-tools.nvim 0.1.x (at least 0.1.17). File
+search needs fd or rg; grep needs rg. Icons and skim matching are optional.
 
 >lua
     require("selection_tools").setup({})
@@ -50,8 +49,8 @@ is an example, not a dump of defaults. Detailed configuration and examples
 follow below.
 
 ==============================================================================
-Requires Neovim 0.10+. File search requires fd or ripgrep. No Lua
-dependencies.
+Requires Neovim 0.12+ and base-tools.nvim 0.1.17 or newer. File search
+requires fd or ripgrep.
 
 ==============================================================================
 1. SETUP                                               *selection-tools-setup*

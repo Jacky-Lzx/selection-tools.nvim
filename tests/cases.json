@@ -7,7 +7,9 @@
   "defaults": {
     "GIT_TOOLS_DIR": "{root}/../git-tools.nvim",
     "THEME_TOOLS_DIR": "{root}/../theme-tools.nvim",
-    "IMAGE_TOOLS_ROOT": "{root}/../image-tools.nvim"
+    "IMAGE_TOOLS_ROOT": "{root}/../image-tools.nvim",
+    "BASE_TOOLS_PATH": "{root}/../base-tools.nvim",
+    "LUA_PATH": "$BASE_TOOLS_PATH/lua/?.lua;$BASE_TOOLS_PATH/lua/?/init.lua;;"
   },
   "cases": [
     {
@@ -895,6 +897,11 @@
     "tests/components_bench.lua": "Opt-in candidate-count benchmark; compare measurements separately from correctness tests"
   },
   "fixtures": {
+    "base-tools.nvim": {
+      "repository": "Jacky-Lzx/base-tools.nvim",
+      "revision": "7b2ebc1b3ff96592fc676bfbee457f0119b57810",
+      "path": "$BASE_TOOLS_PATH"
+    },
     "git-tools.nvim": {
       "repository": "Jacky-Lzx/git-tools.nvim",
       "revision": "59b948876e7df430b9b405ec72aa0a7bfbe5f06a",
@@ -912,6 +919,7 @@
     }
   },
   "requires": [
-    "exe:rg"
+    "exe:rg",
+    "path:$BASE_TOOLS_PATH/lua/base_tools/init.lua"
   ]
 }
