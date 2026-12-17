@@ -214,6 +214,29 @@ test("file-context syntax maps onto display-only code without a flattened conten
   assert(ok, err)
 end)
 
+test("fractional component widths follow the viewport and respect caps during growth", function()
+  local Row = require("selection_tools.component_row")
+  local row = Row.new({
+    components = {
+      C.text({ width = 0.25 }),
+      C.path({ min_width = 0.3 }),
+      C.text({ width = 1 }),
+    },
+  })
+  local entries = { { { width = 80 }, { width = 100 }, { width = 1 } } }
+  eq(row:widths(entries, 40), { 10, 27, 1 })
+  eq(row:widths(entries, 23), { 5, 15, 1 })
+  local capped = Row.new({ components = { C.text({ min_width = 8, max_width = 0.25, grow = 1 }) } })
+  eq(capped:widths({ { { width = 3 } } }, 40), { 10 })
+  eq(capped:widths({ { { width = 30 } } }, 20), { 5 })
+  eq(capped:widths({ { { width = 0 } } }, 40), { 0 })
+  local narrow = Row.new({ components = { C.text(), C.path({ min_width = 0.3 }) } })
+  local long = { { { width = 100 }, { width = 100 } } }
+  eq(narrow:widths(long, 40), { 27, 12 })
+  eq(narrow:widths(long, 23), { 16, 6 })
+  eq(narrow:widths(long, 40), { 27, 12 })
+end)
+
 test("path tail and match-centered text clipping map highlights without touching source data", function()
   local item = { file = string.rep("deep/", 20) .. "中文é.lua", text = string.rep("context ", 40) .. "needle tail" }
   local p = tools.open({
@@ -367,6 +390,8 @@ test("invalid descriptors preserve existing pickers and display callback errors 
   local p = tools.open({ items = { "existing" } })
   for _, spec in ipairs({
     C.text({ max_width = -1 }),
+    C.text({ width = 1.5 }),
+    C.text({ min_width = 0.5, max_width = 0.25 }),
     C.path({ get = false }),
     C.icon({ searchable = true }),
     { kind = "missing" },

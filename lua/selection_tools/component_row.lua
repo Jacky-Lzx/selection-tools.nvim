@@ -30,6 +30,17 @@ local function finite(value)
   return type(value) == "number" and value == value and math.abs(value) < math.huge
 end
 
+local function fractional(n)
+  return n > 0 and n < 1
+end
+
+local function resolve_width(n, cells)
+  if n and fractional(n) then
+    return math.floor(n * cells)
+  end
+  return n
+end
+
 function Row.new(opts)
   assert(type(opts.components) == "table" and vim.islist(opts.components), "selection-tools: components must be a list")
   assert(type(opts.component_defaults or {}) == "table", "selection-tools: component_defaults must be a table")
@@ -70,12 +81,12 @@ function Row.new(opts)
     for _, name in ipairs({ "width", "min_width", "max_width" }) do
       local n = spec[name]
       assert(
-        n == nil or finite(n) and n >= 0 and n % 1 == 0,
-        "selection-tools: component " .. name .. " must be a nonnegative integer"
+        n == nil or finite(n) and n >= 0 and (n % 1 == 0 or fractional(n)),
+        "selection-tools: component " .. name .. " must be a nonnegative integer or a fraction between 0 and 1"
       )
     end
     assert(
-      not spec.max_width or spec.max_width >= spec.min_width,
+      not spec.max_width or fractional(spec.max_width) ~= fractional(spec.min_width) or spec.max_width >= spec.min_width,
       "selection-tools: component max_width is below min_width"
     )
     assert(finite(spec.grow) and spec.grow >= 0, "selection-tools: component grow must be nonnegative")
@@ -238,10 +249,12 @@ function Row:widths(entries, cells)
   if same then
     return self.width_cache.widths
   end
-  local widths, minimum = {}, {}
+  local widths, minimum, maximum = {}, {}, {}
   for i, spec in ipairs(self.specs) do
-    widths[i] = wanted[i] > 0 and math.min(spec.width or wanted[i], spec.max_width or math.huge) or 0
-    minimum[i] = math.min(widths[i], spec.min_width)
+    maximum[i] = resolve_width(spec.max_width, cells) or math.huge
+    local preferred = resolve_width(spec.width, cells) or wanted[i]
+    widths[i] = wanted[i] > 0 and math.min(preferred, maximum[i]) or 0
+    minimum[i] = math.min(widths[i], resolve_width(spec.min_width, cells))
     if spec.kind == "icon" then
       minimum[i] = widths[i]
     end
@@ -272,7 +285,7 @@ function Row:widths(entries, cells)
   while used < cells do
     local weight = 0
     for i, spec in ipairs(self.specs) do
-      if widths[i] > 0 and widths[i] < (spec.max_width or math.huge) then
+      if widths[i] > 0 and widths[i] < maximum[i] then
         weight = weight + spec.grow
       end
     end
@@ -282,11 +295,7 @@ function Row:widths(entries, cells)
     local room, added = cells - used, 0
     for i, spec in ipairs(self.specs) do
       if widths[i] > 0 and spec.grow > 0 then
-        local extra = math.min(
-          room - added,
-          spec.max_width and spec.max_width - widths[i] or room,
-          math.max(1, math.floor(room * spec.grow / weight))
-        )
+        local extra = math.min(room - added, maximum[i] - widths[i], math.max(1, math.floor(room * spec.grow / weight)))
         widths[i], added = widths[i] + extra, added + extra
       end
     end

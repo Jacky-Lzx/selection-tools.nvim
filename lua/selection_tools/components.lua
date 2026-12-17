@@ -1,5 +1,5 @@
 -- Descriptors contain no per-item state and can be shared between sources.
-local M = {}
+local M = { supports_fractional_widths = true }
 
 ---@class selection_tools.Component
 ---@field kind string
@@ -8,9 +8,9 @@ local M = {}
 ---@field hl? string|false
 ---@field searchable? boolean
 ---@field highlights? fun(item: any, index: integer): table[]
----@field width? integer
----@field min_width? integer
----@field max_width? integer
+---@field width? number
+---@field min_width? number
+---@field max_width? number
 ---@field grow? number
 ---@field priority? number
 ---@field align? 'left'|'right'

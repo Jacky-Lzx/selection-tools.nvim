@@ -360,8 +360,12 @@ selection backgrounds.
 Sizing uses visible rows and terminal display cells, preserving composed UTF-8
 characters. Nonempty columns have a one-cell gap. Options:
   width/min_width/max_width  Preferred width, minimum before hiding, upper
-      cap.
-                            Minima never exceed content width.
+                            cap. Use integer cells (1 means one cell) or a
+                            fraction strictly between 0 and 1, e.g. 0.3.
+                            Fractions use list width after prefixes, before
+                            gaps, rounded down on resize. Content and caps
+                            limit minima even when units differ.
+                            C.supports_fractional_widths signals support.
   grow                      Weight for sharing spare space (0, or 1 for path).
   align                     'left' (default) or 'right' within the column.
   truncate                  'right' (default), 'left', or 'match'.

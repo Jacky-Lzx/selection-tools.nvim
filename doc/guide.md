@@ -422,6 +422,11 @@ Public highlight groups remain theme/user-owned and can be overridden normally.
 Columns measure only visible candidates, using terminal display cells. Options:
 
 - `width`: preferred width; `max_width`: cap; `min_width`: minimum before hiding.
+  All three accept nonnegative integer cell counts or fractions strictly between
+  0 and 1. For example, `C.path({ min_width = 0.3 })` uses 30% of the available
+  list width after prefixes, before column gaps, rounded down on each resize.
+  Integer `1` means one cell. A resolved cap takes precedence over a mixed-unit
+  minimum. Check `C.supports_fractional_widths` for compatibility with older versions.
 - `grow`: share of spare space (default 0, or 1 for paths).
 - `align`: `"left"` or `"right"` within the column.
 - `truncate`: `"right"`, `"left"` (paths), or `"match"` to retain query context.
